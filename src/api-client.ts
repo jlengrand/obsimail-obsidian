@@ -12,7 +12,7 @@ export async function getPendingNotes(baseUrl: string, token: string): Promise<P
 	try {
 		res = await requestUrl({
 			url: `${baseUrl}/api/notes/pending`,
-			headers: { Authorization: `Bearer ${token}` },
+			headers: { "X-API-Token": token },
 			throw: false,
 		});
 	} catch {
@@ -40,7 +40,7 @@ export async function acknowledgeNotes(baseUrl: string, token: string, ids: stri
 			url: `${baseUrl}/api/notes/acknowledge`,
 			method: "POST",
 			headers: {
-				Authorization: `Bearer ${token}`,
+				"X-API-Token": token,
 				"Content-Type": "application/json",
 			},
 			body: JSON.stringify({ ids }),

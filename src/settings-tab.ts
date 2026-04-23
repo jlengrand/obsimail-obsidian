@@ -84,7 +84,7 @@ export class ObsimailSettingTab extends PluginSettingTab {
 							const res = await requestUrl({
 								url: `${this.plugin.settings.apiUrl}/api/me`,
 								headers: {
-									Authorization: `Bearer ${this.plugin.settings.apiToken}`,
+									"X-API-Token": this.plugin.settings.apiToken,
 								},
 								throw: false,
 							});
