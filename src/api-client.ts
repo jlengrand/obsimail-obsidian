@@ -1,4 +1,4 @@
-import { Notice } from "obsidian";
+import { Notice, requestUrl } from "obsidian";
 
 export interface PendingNote {
 	id: string;
@@ -8,13 +8,15 @@ export interface PendingNote {
 }
 
 export async function getPendingNotes(baseUrl: string, token: string): Promise<PendingNote[]> {
-	let res: Response;
+	let res;
 	try {
-		res = await fetch(`${baseUrl}/api/notes/pending`, {
+		res = await requestUrl({
+			url: `${baseUrl}/api/notes/pending`,
 			headers: { Authorization: `Bearer ${token}` },
+			throw: false,
 		});
 	} catch {
-		new Notice("Obsimail: could not reach obsimail.com — will retry on next interval");
+		new Notice(`Obsimail: could not reach ${baseUrl} — will retry on next interval`);
 		return [];
 	}
 
@@ -23,27 +25,29 @@ export async function getPendingNotes(baseUrl: string, token: string): Promise<P
 		return [];
 	}
 
-	if (!res.ok) {
+	if (res.status < 200 || res.status >= 300) {
 		new Notice(`Obsimail: unexpected error (${res.status}) — will retry on next interval`);
 		return [];
 	}
 
-	return res.json() as Promise<PendingNote[]>;
+	return res.json as PendingNote[];
 }
 
 export async function acknowledgeNotes(baseUrl: string, token: string, ids: string[]): Promise<void> {
-	let res: Response;
+	let res;
 	try {
-		res = await fetch(`${baseUrl}/api/notes/acknowledge`, {
+		res = await requestUrl({
+			url: `${baseUrl}/api/notes/acknowledge`,
 			method: "POST",
 			headers: {
 				Authorization: `Bearer ${token}`,
 				"Content-Type": "application/json",
 			},
 			body: JSON.stringify({ ids }),
+			throw: false,
 		});
 	} catch {
-		new Notice("Obsimail: could not reach obsimail.com — will retry on next interval");
+		new Notice(`Obsimail: could not reach ${baseUrl} — will retry on next interval`);
 		return;
 	}
 

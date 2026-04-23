@@ -6,7 +6,7 @@ export interface ObsimailSettings {
 }
 
 export const DEFAULT_SETTINGS: ObsimailSettings = {
-	apiUrl: "https://obsimail.com",
+	apiUrl: "https://api.obsimail.com",
 	apiToken: "",
 	pollingIntervalMinutes: 5,
 	targetFolder: "Obsimail",

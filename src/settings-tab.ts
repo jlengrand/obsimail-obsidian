@@ -1,4 +1,4 @@
-import { App, Notice, PluginSettingTab, Setting } from "obsidian";
+import { App, Notice, PluginSettingTab, Setting, requestUrl } from "obsidian";
 import type ObsimailPlugin from "./main";
 
 export class ObsimailSettingTab extends PluginSettingTab {
@@ -18,10 +18,10 @@ export class ObsimailSettingTab extends PluginSettingTab {
 			.setDesc("Base URL of your Obsimail instance (change only if self-hosting)")
 			.addText((text) =>
 				text
-					.setPlaceholder("https://obsimail.com")
+					.setPlaceholder("https://api.obsimail.com")
 					.setValue(this.plugin.settings.apiUrl)
 					.onChange(async (value) => {
-						this.plugin.settings.apiUrl = value.trim() || "https://obsimail.com";
+						this.plugin.settings.apiUrl = value.trim() || "https://api.obsimail.com";
 						await this.plugin.saveSettings();
 					})
 			);
@@ -81,15 +81,14 @@ export class ObsimailSettingTab extends PluginSettingTab {
 						btn.setButtonText("Testing…");
 						btn.setDisabled(true);
 						try {
-							const res = await fetch(
-								`${this.plugin.settings.apiUrl}/api/me`,
-								{
-									headers: {
-										Authorization: `Bearer ${this.plugin.settings.apiToken}`,
-									},
-								}
-							);
-							if (res.ok) {
+							const res = await requestUrl({
+								url: `${this.plugin.settings.apiUrl}/api/me`,
+								headers: {
+									Authorization: `Bearer ${this.plugin.settings.apiToken}`,
+								},
+								throw: false,
+							});
+							if (res.status === 200) {
 								new Notice("Obsimail: connection successful");
 							} else if (res.status === 401) {
 								new Notice("Obsimail: authentication failed — please check your API token");
@@ -97,7 +96,7 @@ export class ObsimailSettingTab extends PluginSettingTab {
 								new Notice(`Obsimail: unexpected response (${res.status})`);
 							}
 						} catch {
-							new Notice("Obsimail: could not reach server — check API URL");
+							new Notice(`Obsimail: could not reach ${this.plugin.settings.apiUrl} — check API URL in settings`);
 						} finally {
 							btn.setButtonText("Test Connection");
 							btn.setDisabled(false);
