@@ -21,7 +21,7 @@ export class ObsimailSettingTab extends PluginSettingTab {
 					.setPlaceholder("https://api.obsimail.com")
 					.setValue(this.plugin.settings.apiUrl)
 					.onChange(async (value) => {
-						this.plugin.settings.apiUrl = value.trim() || "https://api.obsimail.com";
+						this.plugin.settings.apiUrl = (value.trim() || "https://api.obsimail.com").replace(/\/+$/, "");
 						await this.plugin.saveSettings();
 					})
 			);
