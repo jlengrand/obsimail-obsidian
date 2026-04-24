@@ -5,6 +5,16 @@ export default defineConfig({
 	test: {
 		globals: true,
 		environment: "node",
+		coverage: {
+			provider: "v8",
+			reporter: ["lcov", "text"],
+			thresholds: {
+				lines: 70,
+				functions: 70,
+				branches: 70,
+				statements: 70,
+			},
+		},
 	},
 	resolve: {
 		alias: {
