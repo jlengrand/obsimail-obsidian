@@ -8,6 +8,8 @@ export default defineConfig({
 		coverage: {
 			provider: "v8",
 			reporter: ["lcov", "text"],
+			include: ["src/**/*.ts"],
+			exclude: ["src/__mocks__/**", "src/__tests__/**"],
 			thresholds: {
 				lines: 70,
 				functions: 70,
