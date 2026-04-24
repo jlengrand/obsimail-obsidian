@@ -1,0 +1,10 @@
+{
+  "id": "obsimail",
+  "name": "Obsimail",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Sync emails from obsimail.com into your vault as Markdown notes",
+  "author": "Obsimail",
+  "authorUrl": "https://obsimail.com",
+  "isDesktopOnly": false
+}
