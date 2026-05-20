@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS } from "../settings";
 
 describe("DEFAULT_SETTINGS", () => {
 	it("has the expected default apiUrl", () => {
-		expect(DEFAULT_SETTINGS.apiUrl).toBe("https://api.obsimail.com");
+		expect(DEFAULT_SETTINGS.apiUrl).toBe("https://obsimail.com");
 	});
 
 	it("has an empty default apiToken", () => {

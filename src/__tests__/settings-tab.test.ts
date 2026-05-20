@@ -112,7 +112,7 @@ function makePlugin() {
 	return {
 		app: {},
 		settings: {
-			apiUrl: "https://api.obsimail.com",
+			apiUrl: "https://obsimail.com",
 			apiToken: "tok",
 			pollingIntervalMinutes: 5,
 			targetFolder: "Obsimail",
@@ -155,14 +155,14 @@ describe("ObsimailSettingTab", () => {
 		});
 
 		it("apiUrl onChange normalizes trailing slashes", async () => {
-			await capturedTexts[0]._cb("https://api.obsimail.com/v2/");
-			expect(plugin.settings.apiUrl).toBe("https://api.obsimail.com/v2");
+			await capturedTexts[0]._cb("https://obsimail.com/v2/");
+			expect(plugin.settings.apiUrl).toBe("https://obsimail.com/v2");
 			expect(plugin.saveSettings).toHaveBeenCalled();
 		});
 
 		it("apiUrl onChange falls back to default when blank", async () => {
 			await capturedTexts[0]._cb("   ");
-			expect(plugin.settings.apiUrl).toBe("https://api.obsimail.com");
+			expect(plugin.settings.apiUrl).toBe("https://obsimail.com");
 		});
 
 		it("apiToken onChange trims whitespace", async () => {

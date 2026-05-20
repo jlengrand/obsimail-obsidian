@@ -18,10 +18,10 @@ export class ObsimailSettingTab extends PluginSettingTab {
 			.setDesc("Base URL of your Obsimail instance (change only if self-hosting)")
 			.addText((text) =>
 				text
-					.setPlaceholder("https://api.obsimail.com")
+					.setPlaceholder("https://obsimail.com")
 					.setValue(this.plugin.settings.apiUrl)
 					.onChange(async (value) => {
-						this.plugin.settings.apiUrl = (value.trim() || "https://api.obsimail.com").replace(/\/+$/, "");
+						this.plugin.settings.apiUrl = (value.trim() || "https://obsimail.com").replace(/\/+$/, "");
 						await this.plugin.saveSettings();
 					})
 			);
