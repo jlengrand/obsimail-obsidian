@@ -4,7 +4,7 @@
   "description": "Sync emails from obsimail.com into your vault as Markdown notes",
   "main": "main.js",
   "scripts": {
-    "build": "node esbuild.config.mjs",
+    "build": "tsc --noEmit && node esbuild.config.mjs",
     "dev": "node esbuild.config.mjs --watch",
     "test": "vitest run",
     "test:watch": "vitest",

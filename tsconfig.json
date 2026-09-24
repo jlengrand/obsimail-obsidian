@@ -7,13 +7,12 @@
     "target": "ES2018",
     "allowJs": true,
     "noImplicitAny": true,
-    "moduleResolution": "node",
+    "moduleResolution": "bundler",
     "importHelpers": true,
     "isolatedModules": true,
     "strictNullChecks": true,
     "lib": ["ES6", "DOM"],
-    "outDir": ".",
-    "rootDir": "src"
+    "noEmit": true
   },
   "include": ["src/**/*.ts"]
 }
