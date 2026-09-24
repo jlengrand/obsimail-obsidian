@@ -11,6 +11,7 @@ export default defineConfig({
 			include: ["src/**/*.ts"],
 			exclude: ["src/__mocks__/**", "src/__tests__/**"],
 			thresholds: {
+				perFile: true,
 				lines: 70,
 				functions: 70,
 				branches: 70,
