@@ -14,3 +14,5 @@ export class Setting {
 }
 
 export class App {}
+
+export const normalizePath = (path: string): string => path;

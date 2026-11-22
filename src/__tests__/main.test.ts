@@ -31,6 +31,7 @@ function makePlugin(): ObsimailPlugin {
 		apiToken: "token",
 		pollingIntervalMinutes: 5,
 		targetFolder: "Obsimail",
+		unackedIds: [],
 	};
 	plugin.app = { vault: {} } as never;
 	plugin.addSettingTab = vi.fn();
@@ -67,6 +68,18 @@ describe("ObsimailPlugin lifecycle", () => {
 		expect(plugin.addRibbonIcon).toHaveBeenCalledWith("mail", "Sync Obsimail now", expect.any(Function));
 		expect(mockSetInterval).toHaveBeenCalled();
 		expect(plugin.registerInterval).toHaveBeenCalledWith(42);
+	});
+
+	it("ribbon button runs a sync and shows a syncing notice", async () => {
+		(getPendingNotes as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+		(plugin.loadData as ReturnType<typeof vi.fn>).mockResolvedValue({ apiToken: "token" });
+		await plugin.onload();
+		const ribbonCallback = (plugin.addRibbonIcon as ReturnType<typeof vi.fn>).mock.calls[0][2] as () => Promise<void>;
+
+		await ribbonCallback();
+
+		expect(noticeSpy).toHaveBeenCalledWith("Obsimail: syncing…");
+		expect(getPendingNotes).toHaveBeenCalledWith("https://obsimail.com", "token");
 	});
 
 	it("onunload does not throw", () => {
@@ -112,7 +125,7 @@ describe("ObsimailPlugin.syncNotes", () => {
 	beforeEach(() => {
 		vi.resetAllMocks();
 		noticeSpy.mockReturnValue({});
-		(acknowledgeNotes as ReturnType<typeof vi.fn>).mockResolvedValue(undefined);
+		(acknowledgeNotes as ReturnType<typeof vi.fn>).mockResolvedValue(true);
 		plugin = makePlugin();
 	});
 
@@ -176,5 +189,73 @@ describe("ObsimailPlugin.syncNotes", () => {
 
 		expect(acknowledgeNotes).not.toHaveBeenCalled();
 		expect(noticeSpy).not.toHaveBeenCalled();
+	});
+
+	it("does not start a second sync while one is in flight", async () => {
+		let release!: (notes: never[]) => void;
+		(getPendingNotes as ReturnType<typeof vi.fn>).mockReturnValue(
+			new Promise((resolve) => {
+				release = resolve;
+			})
+		);
+
+		const first = plugin.syncNotes();
+		const second = plugin.syncNotes();
+		release([]);
+		await Promise.all([first, second]);
+
+		expect(getPendingNotes).toHaveBeenCalledTimes(1);
+	});
+
+	it("releases the in-flight guard even when a sync throws", async () => {
+		(getPendingNotes as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error("boom"));
+		await expect(plugin.syncNotes()).rejects.toThrow("boom");
+
+		(getPendingNotes as ReturnType<typeof vi.fn>).mockResolvedValue([]);
+		await plugin.syncNotes();
+		expect(getPendingNotes).toHaveBeenCalledTimes(2);
+	});
+
+	it("retries acknowledging notes written earlier without writing them again", async () => {
+		plugin.settings.unackedIds = ["1"];
+		(getPendingNotes as ReturnType<typeof vi.fn>).mockResolvedValue([
+			{ id: "1", subject: "Kept", body: "body", receivedAt: "2026-04-23T10:00:00Z" },
+		]);
+
+		await plugin.syncNotes();
+
+		expect(writeNote).not.toHaveBeenCalled();
+		expect(acknowledgeNotes).toHaveBeenCalledWith("https://obsimail.com", "token", ["1"]);
+		expect(plugin.settings.unackedIds).toEqual([]);
+	});
+
+	it("writes a note once when acknowledgement fails and then succeeds on the next sync", async () => {
+		const note = { id: "1", subject: "Once", body: "body", receivedAt: "2026-04-23T10:00:00Z" };
+		(getPendingNotes as ReturnType<typeof vi.fn>).mockResolvedValue([note]);
+		(writeNote as ReturnType<typeof vi.fn>).mockResolvedValue("Obsimail/Once.md");
+		(acknowledgeNotes as ReturnType<typeof vi.fn>).mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+
+		await plugin.syncNotes();
+		expect(plugin.settings.unackedIds).toEqual(["1"]);
+		expect(plugin.saveData).toHaveBeenCalledWith(expect.objectContaining({ unackedIds: ["1"] }));
+
+		await plugin.syncNotes();
+
+		expect(writeNote).toHaveBeenCalledTimes(1);
+		expect(acknowledgeNotes).toHaveBeenLastCalledWith("https://obsimail.com", "token", ["1"]);
+		expect(plugin.settings.unackedIds).toEqual([]);
+	});
+
+	it("persists written ids before calling acknowledge", async () => {
+		(getPendingNotes as ReturnType<typeof vi.fn>).mockResolvedValue([
+			{ id: "1", subject: "Order", body: "body", receivedAt: "2026-04-23T10:00:00Z" },
+		]);
+		(writeNote as ReturnType<typeof vi.fn>).mockResolvedValue("Obsimail/Order.md");
+
+		await plugin.syncNotes();
+
+		const saveOrder = (plugin.saveData as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0];
+		const ackOrder = (acknowledgeNotes as ReturnType<typeof vi.fn>).mock.invocationCallOrder[0];
+		expect(saveOrder).toBeLessThan(ackOrder);
 	});
 });

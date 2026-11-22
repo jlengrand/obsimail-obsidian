@@ -18,9 +18,13 @@ describe("DEFAULT_SETTINGS", () => {
 		expect(DEFAULT_SETTINGS.targetFolder).toBe("Obsimail");
 	});
 
-	it("contains exactly the four expected keys", () => {
+	it("has an empty default unackedIds list", () => {
+		expect(DEFAULT_SETTINGS.unackedIds).toEqual([]);
+	});
+
+	it("contains exactly the expected keys", () => {
 		expect(Object.keys(DEFAULT_SETTINGS).sort()).toEqual(
-			["apiToken", "apiUrl", "pollingIntervalMinutes", "targetFolder"]
+			["apiToken", "apiUrl", "pollingIntervalMinutes", "targetFolder", "unackedIds"]
 		);
 	});
 });

@@ -1,14 +1,29 @@
-import { Vault } from "obsidian";
+import { normalizePath, Vault } from "obsidian";
+
+const MAX_NAME_ATTEMPTS = 20;
 
 function sanitizeFilename(subject: string): string {
-	return subject
+	const cleaned = subject
+		.replace(/\s+/g, " ")
 		.replace(/[/\\:*?"<>|]/g, "")
+		.replace(/^\.+/, "") // no hidden files, and "." / ".." become empty
 		.trim()
-		.slice(0, 100) || "Untitled";
+		.slice(0, 100)
+		.trim();
+	return cleaned || "Untitled";
 }
 
 function formatDate(isoString: string): string {
 	return isoString.slice(0, 10); // YYYY-MM-DD
+}
+
+// Plain name first, then date-suffixed, then numbered. Bounded so a bad case cannot loop forever.
+function candidateNames(base: string, dateStr: string): string[] {
+	const names = [`${base}.md`, `${base} (${dateStr}).md`];
+	for (let n = 2; names.length < MAX_NAME_ATTEMPTS; n++) {
+		names.push(`${base} (${dateStr}) (${n}).md`);
+	}
+	return names;
 }
 
 export async function writeNote(
@@ -18,21 +33,26 @@ export async function writeNote(
 	body: string,
 	receivedAt: string
 ): Promise<string> {
-	if (!(await vault.adapter.exists(folder))) {
-		await vault.createFolder(folder);
+	const dir = normalizePath(folder);
+	if (!vault.getFolderByPath(dir)) {
+		await vault.createFolder(dir);
 	}
 
 	const base = sanitizeFilename(subject);
 	const dateStr = formatDate(receivedAt);
-	let filename = `${base}.md`;
-	let fullPath = `${folder}/${filename}`;
+	const content = `# ${subject.replace(/\s+/g, " ").trim()}\n${dateStr}\n\n${body}`;
 
-	if (await vault.adapter.exists(fullPath)) {
-		filename = `${base} (${dateStr}).md`;
-		fullPath = `${folder}/${filename}`;
+	for (const name of candidateNames(base, dateStr)) {
+		const fullPath = normalizePath(`${dir}/${name}`);
+		if (vault.getAbstractFileByPath(fullPath)) continue;
+		try {
+			await vault.create(fullPath, content);
+			return fullPath;
+		} catch (err) {
+			// Created by someone else between the check and the write: try the next name.
+			if (vault.getAbstractFileByPath(fullPath)) continue;
+			throw err;
+		}
 	}
-
-	const content = `# ${subject}\n${dateStr}\n\n${body}`;
-	await vault.create(fullPath, content);
-	return fullPath;
+	throw new Error(`Obsimail: no free filename for "${subject}"`);
 }

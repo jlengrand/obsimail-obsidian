@@ -3,6 +3,8 @@ export interface ObsimailSettings {
 	apiToken: string;
 	pollingIntervalMinutes: number;
 	targetFolder: string;
+	// IDs written to the vault but not yet acknowledged on the server. Never mutate DEFAULT_SETTINGS.unackedIds; reassign it.
+	unackedIds: string[];
 }
 
 export const DEFAULT_SETTINGS: ObsimailSettings = {
@@ -10,4 +12,5 @@ export const DEFAULT_SETTINGS: ObsimailSettings = {
 	apiToken: "",
 	pollingIntervalMinutes: 5,
 	targetFolder: "Obsimail",
+	unackedIds: [],
 };

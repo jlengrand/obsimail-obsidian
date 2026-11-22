@@ -27,7 +27,7 @@ export class ObsimailSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName("API Token")
+			.setName("API token")
 			.setDesc("Find your API token in the Obsimail dashboard")
 			.addText((text) => {
 				text.inputEl.type = "password";
@@ -75,7 +75,7 @@ export class ObsimailSettingTab extends PluginSettingTab {
 			.setDesc("Verify your API token is valid")
 			.addButton((btn) =>
 				btn
-					.setButtonText("Test Connection")
+					.setButtonText("Test connection")
 					.setCta()
 					.onClick(async () => {
 						btn.setButtonText("Testing…");
@@ -98,7 +98,7 @@ export class ObsimailSettingTab extends PluginSettingTab {
 						} catch {
 							new Notice(`Obsimail: could not reach ${this.plugin.settings.apiUrl} — check API URL in settings`);
 						} finally {
-							btn.setButtonText("Test Connection");
+							btn.setButtonText("Test connection");
 							btn.setDisabled(false);
 						}
 					})
