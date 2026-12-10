@@ -1,6 +1,6 @@
 # Obsimail for Obsidian
 
-Sync emails from your [Obsimail](https://obsimail.com) account into your Obsidian vault as Markdown notes.
+Sync emails from your [Obsimail](https://obsimail.com) account into your [Obsidian](https://obsidian.md) vault as Markdown notes.
 
 ## Requirements
 
@@ -9,10 +9,7 @@ Sync emails from your [Obsimail](https://obsimail.com) account into your Obsidia
 
 ## Pricing
 
-The plugin is free to install. It works with the Obsimail service, which has these plans:
-
-- **Free:** 10 captured notes per calendar month.
-- **Paid:** unlimited notes, €3/month or €30/year.
+The plugin is free to install. It works with the Obsimail service, which has a free tier and a paid tier.
 
 See https://obsimail.com/pricing for current pricing.
 
@@ -35,8 +32,8 @@ See https://obsimail.com/pricing for current pricing.
 
 Open **Settings → Obsimail**:
 
-- **API URL:** leave as `https://obsimail.com` unless you self-host.
-- **API token:** copy it from the Obsimail dashboard under Account → API Tokens.
+- **API URL:** leave as `https://obsimail.com`.
+- **API token:** copy it from the Obsimail [dashboard](https://obsimail.com/dashboard) under Account → API Tokens.
 - **Polling interval:** how often to check for new emails (1, 5, 10 or 30 minutes).
 - **Target folder:** the vault folder where notes are written. Default: `Obsimail`.
 - **Test connection:** checks that your token works. Use it before you rely on sync.
@@ -55,10 +52,6 @@ Settings, including your API token, are stored in plain text in `.obsidian/plugi
 
 For how the Obsimail service handles your data, see https://obsimail.com/privacy.
 
-## Self-hosting
-
-If you run your own Obsimail instance, set **API URL** to its address. Otherwise leave the default.
-
 ## Development
 
 ```bash
@@ -73,3 +66,7 @@ Releases: bump the version with `npm version <patch|minor|major> --no-git-tag-ve
 ## License
 
 MIT. See [LICENSE](LICENSE). The MIT license covers this plugin only. The Obsimail service is a separate product and is not licensed under MIT.
+
+## Author
+
+* [@jlengrand](https://github.com/jlengrand)
