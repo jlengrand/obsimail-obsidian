@@ -7,6 +7,31 @@ export interface PendingNote {
 	receivedAt: string;
 }
 
+function isPendingNote(value: unknown): value is PendingNote {
+	if (typeof value !== "object" || value === null) return false;
+	const v = value as Record<string, unknown>;
+	return (
+		typeof v.id === "string" &&
+		typeof v.subject === "string" &&
+		typeof v.body === "string" &&
+		typeof v.receivedAt === "string" &&
+		!Number.isNaN(Date.parse(v.receivedAt))
+	);
+}
+
+function validateNotes(json: unknown): PendingNote[] {
+	if (!Array.isArray(json)) {
+		console.error("Obsimail: unexpected response from pending notes endpoint");
+		return [];
+	}
+	const valid = json.filter(isPendingNote);
+	const dropped = json.length - valid.length;
+	if (dropped > 0) {
+		console.error(`Obsimail: dropped ${dropped} malformed note(s) from server response`);
+	}
+	return valid;
+}
+
 export async function getPendingNotes(baseUrl: string, token: string): Promise<PendingNote[]> {
 	let res;
 	try {
@@ -30,10 +55,11 @@ export async function getPendingNotes(baseUrl: string, token: string): Promise<P
 		return [];
 	}
 
-	return res.json as PendingNote[];
+	return validateNotes(res.json);
 }
 
-export async function acknowledgeNotes(baseUrl: string, token: string, ids: string[]): Promise<void> {
+/** Returns true only when the server confirmed the acknowledgement. */
+export async function acknowledgeNotes(baseUrl: string, token: string, ids: string[]): Promise<boolean> {
 	let res;
 	try {
 		res = await requestUrl({
@@ -48,10 +74,13 @@ export async function acknowledgeNotes(baseUrl: string, token: string, ids: stri
 		});
 	} catch {
 		new Notice(`Obsimail: could not reach ${baseUrl} — will retry on next interval`);
-		return;
+		return false;
 	}
 
 	if (res.status === 401) {
 		new Notice("Obsimail: authentication failed — please check your API token in settings");
+		return false;
 	}
+
+	return res.status >= 200 && res.status < 300;
 }

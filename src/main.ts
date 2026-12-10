@@ -7,6 +7,7 @@ import { writeNote } from "./note-writer";
 export default class ObsimailPlugin extends Plugin {
 	settings: ObsimailSettings;
 	private pollingIntervalId: number | null = null;
+	private syncing = false;
 
 	async onload() {
 		await this.loadSettings();
@@ -19,7 +20,7 @@ export default class ObsimailPlugin extends Plugin {
 	}
 
 	onunload() {
-		// Obsidian cleans up intervals registered via registerInterval
+		// registerInterval() registrations are cleared by Obsidian on unload.
 	}
 
 	startPolling() {
@@ -37,24 +38,48 @@ export default class ObsimailPlugin extends Plugin {
 		this.startPolling();
 	}
 
+	// Polling and the ribbon button can both call this; only one run may be in flight.
 	async syncNotes() {
+		if (this.syncing) return;
+		this.syncing = true;
+		try {
+			await this.runSync();
+		} finally {
+			this.syncing = false;
+		}
+	}
+
+	private async runSync() {
 		const { apiUrl, apiToken, targetFolder } = this.settings;
 		const notes = await getPendingNotes(apiUrl, apiToken);
-		if (notes.length === 0) return;
 
-		const acknowledgedIds: string[] = [];
+		// Written on an earlier run but never acknowledged: still pending on the server, so skip them here.
+		const alreadyWritten = new Set(this.settings.unackedIds);
+		const newlyWritten: string[] = [];
 		for (const note of notes) {
+			if (alreadyWritten.has(note.id)) continue;
 			try {
 				await writeNote(this.app.vault, targetFolder, note.subject, note.body, note.receivedAt);
-				acknowledgedIds.push(note.id);
+				newlyWritten.push(note.id);
 			} catch (err) {
 				console.error(`Obsimail: failed to write note "${note.subject}"`, err);
 			}
 		}
 
-		if (acknowledgedIds.length > 0) {
-			await acknowledgeNotes(apiUrl, apiToken, acknowledgedIds);
-			new Notice(`Obsimail: synced ${acknowledgedIds.length} new note${acknowledgedIds.length === 1 ? "" : "s"}`);
+		// Persist before acknowledging, so a failed ack is retried on the next run instead of re-written.
+		if (newlyWritten.length > 0) {
+			this.settings.unackedIds = [...this.settings.unackedIds, ...newlyWritten];
+			await this.saveSettings();
+		}
+		if (this.settings.unackedIds.length === 0) return;
+
+		const acknowledged = await acknowledgeNotes(apiUrl, apiToken, this.settings.unackedIds);
+		if (!acknowledged) return;
+
+		this.settings.unackedIds = [];
+		await this.saveSettings();
+		if (newlyWritten.length > 0) {
+			new Notice(`Obsimail: synced ${newlyWritten.length} new note${newlyWritten.length === 1 ? "" : "s"}`);
 		}
 	}
 
