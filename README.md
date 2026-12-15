@@ -1,6 +1,8 @@
-# Obsimail for Obsidian
+# Email to Notes
 
 Sync emails from your [Obsimail](https://obsimail.com) account into your [Obsidian](https://obsidian.md) vault as Markdown notes.
+
+Email to Notes is the Obsidian client for the Obsimail email service. Not affiliated with Obsidian.
 
 ## Requirements
 
@@ -18,19 +20,19 @@ See https://obsimail.com/pricing for current pricing.
 ### From Obsidian (recommended)
 
 1. Open **Settings → Community plugins**. Turn off Restricted mode if it is on.
-2. Select **Browse**, search for **Obsimail**, then select **Install**.
+2. Select **Browse**, search for **Email to Notes**, then select **Install**.
 3. Select **Enable**.
 
 ### Manual install
 
 1. Download `main.js` and `manifest.json` from the [latest release](../../releases/latest).
-2. Create the folder `.obsidian/plugins/obsimail/` inside your vault.
+2. Create the folder `.obsidian/plugins/email-to-notes/` inside your vault.
 3. Copy both files into that folder.
-4. Open **Settings → Community plugins** and enable **Obsimail**.
+4. Open **Settings → Community plugins** and enable **Email to Notes**.
 
 ## Configuration
 
-Open **Settings → Obsimail**:
+Open **Settings → Email to Notes**:
 
 - **API URL:** leave as `https://obsimail.com`.
 - **API token:** copy it from the Obsimail [dashboard](https://obsimail.com/dashboard) under Account → API Tokens.
@@ -48,7 +50,7 @@ Each email becomes one Markdown note in the target folder. The file is named aft
 
 The plugin sends your API token to the API URL you configure, and downloads your pending emails from there. It does not send anything else.
 
-Settings, including your API token, are stored in plain text in `.obsidian/plugins/obsimail/data.json` inside your vault. Anyone with access to that file can use the token, so treat it like a password.
+Settings, including your API token, are stored in plain text in `.obsidian/plugins/email-to-notes/data.json` inside your vault. Anyone with access to that file can use the token, so treat it like a password.
 
 For how the Obsimail service handles your data, see https://obsimail.com/privacy.
 
